@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+
+UNAMEOUT="$(uname -s)"
+
+# Verify operating system is supported...
+case "${UNAMEOUT}" in
+    Linux*)             MACHINE=linux;;
+    Darwin*)            MACHINE=mac;;
+    *)                  MACHINE="UNKNOWN"
+esac
+
+if [ "$MACHINE" == "UNKNOWN" ]; then
+    echo "Unsupported operating system [$(uname -s)]. Galley supports macOS, Linux, and Windows (WSL2)." >&2
+
+    exit 1
+fi
+
+# Define environment variables...
+export APP_PORT=${APP_PORT:-80}
+export DB_PORT=${DB_PORT:-3306}
+export WWWUSER=${WWWUSER:-$(id -u)}
+export WWWGROUP=${WWWGROUP:-$(id -g)}
+
+# Set environment variables for dev
+if [ "$MACHINE" == "linux" ]; then
+    if grep -q Microsoft /proc/version; then # WSL
+        export XDEBUG_HOST=10.0.75.1
+    else
+        if [ "$(command -v ip)" ]; then
+            export XDEBUG_HOST=$(ip addr show docker0 | grep "inet\b" | awk '{print $2}' | cut -d/ -f1)
+        else
+            export XDEBUG_HOST=$(ifconfig docker0 | grep "inet addr" | cut -d ':' -f 2 | cut -d ' ' -f 1)
+        fi
+    fi
+    SEDCMD="sed -i"
+elif [ "$MACHINE" == "mac" ]; then
+    export XDEBUG_HOST=$(ipconfig getifaddr en0) # Ethernet
+
+    if [ -z "$XDEBUG_HOST" ]; then
+        export XDEBUG_HOST=$(ipconfig getifaddr en1) # Wifi
+    fi
+    SEDCMD="sed -i .bak"
+fi
+
+# Ensure that Docker is running...
+if ! docker info > /dev/null 2>&1; then
+    echo "Docker is not running." >&2
+
+    exit 1
+fi
+
+# Determine if Galley is currently up...
+PSRESULT="$(docker-compose ps -q)"
+if [ -n "$PSRESULT" ]; then
+    EXEC="yes"
+else
+    EXEC="no"
+fi
+
+# Function that outputs Galley is not running...
+function galley_is_not_running {
+    echo "Galley is not running." >&2
+    echo "" >&2
+    echo "You can start baking by using the following commands: './vendor/bin/galley up' or './vendor/bin/galley up -d'" >&2
+
+    exit 1
+}
+
+if [ $# -gt 0 ]; then
+    # Source the ".env" file so the environment variables are available...
+    if [ -f ./config/.env ]; then
+        source ./config/.env
+    fi
+
+    # Proxy PHP commands to the "php" binary in the application container...
+    if [ "$1" == "php" ]; then
+        shift 1
+
+        if [ "$EXEC" == "yes" ]; then
+            docker-compose exec \
+                -u galley \
+                app \
+                php "$@"
+        else
+            docker-compose run --rm \
+                --no-deps \
+                app \
+                php "$@"
+        fi
+
+    # Proxy Composer commands to the "composer" binary in the application container...
+    elif [ "$1" == "composer" ]; then
+        shift 1
+
+        if [ "$EXEC" == "yes" ]; then
+            docker-compose exec \
+                -u galley \
+                app \
+                composer "$@"
+        else
+            docker-compose run --rm \
+                --no-deps \
+                app \
+                composer "$@"
+        fi
+
+    # Proxy NPM commands to the "npm" binary in the application container...
+    elif [ "$1" == "npm" ]; then
+        shift 1
+
+        if [ "$EXEC" == "yes" ]; then
+            docker-compose exec \
+                -u galley \
+                app \
+                npm "$@"
+        else
+            docker-compose run --rm \
+                --no-deps \
+                app \
+                npm "$@"
+        fi
+
+    # Proxy Cake commands to the "bin/cake" binary in the application container...
+    elif [ "$1" == "bin/cake" ] || [ "$1" == "cake" ]; then
+        shift 1
+
+        if [ "$EXEC" == "yes" ]; then
+            docker-compose exec \
+                -u galley \
+                app \
+                bin/cake "$@"
+        else
+            docker-compose run --rm \
+                --no-deps \
+                app \
+                bin/cake "$@"
+        fi
+
+    # Initiate a MySQL CLI terminal session within the "mysql" container...
+    elif [ "$1" == "mysql" ]; then
+        shift 1
+
+        if [ "$EXEC" == "yes" ]; then
+            docker-compose exec \
+                mysql \
+                bash -c 'MYSQL_PWD=${MYSQL_PASSWORD} mysql -u ${MYSQL_USER} ${MYSQL_DATABASE}'
+        else
+            galley_is_not_running
+        fi
+
+    # Initiate a Bash shell within the application container...
+    elif [ "$1" == "shell" ] || [ "$1" == "bash" ]; then
+        shift 1
+
+        if [ "$EXEC" == "yes" ]; then
+            docker-compose exec \
+                -u galley \
+                app \
+                bash
+        else
+            galley_is_not_running
+        fi
+
+    # Initiate a root user Bash shell within the application container...
+    elif [ "$1" == "root-shell" ] ; then
+        shift 1
+
+        if [ "$EXEC" == "yes" ]; then
+            docker-compose exec \
+                app \
+                bash
+        else
+            galley_is_not_running
+        fi
+
+    # Pass unknown commands to the "docker-compose" binary...
+    else
+        docker-compose "$@"
+    fi
+else
+    docker-compose ps
+fi

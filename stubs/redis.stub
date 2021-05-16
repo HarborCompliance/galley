@@ -1,0 +1,6 @@
+  redis:
+    image: redis:alpine
+    volumes:
+      - galleyredis:/data
+    networks:
+      - galley

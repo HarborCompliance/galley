@@ -1,0 +1,14 @@
+  mysql:
+    image: mysql:5.7
+    ports:
+      - "${MYSQL_PORT-3306}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD}"
+      MYSQL_DATABASE: "${DB_DATABASE}"
+      MYSQL_USER: "${DB_USERNAME}"
+      MYSQL_PASSWORD: "${DB_PASSWORD}"
+      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+    volumes:
+      - galleymysql:/var/lib/mysql
+    networks:
+      - galley

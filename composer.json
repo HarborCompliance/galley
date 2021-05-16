@@ -1,0 +1,25 @@
+{
+    "name": "amayer5125/galley",
+    "description": "Simple Docker dev environments for CakePHP",
+    "type": "cakephp-plugin",
+    "keywords": ["cakephp", "docker"],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Alex Mayer",
+            "email": "amayer5125@gmail.com"
+        }
+    ],
+    "require": {
+        "php": ">=7.2",
+        "cakephp/cakephp": ">=3.6.0"
+    },
+    "bin": [
+        "bin/galley"
+    ],
+    "autoload": {
+        "psr-4": {
+            "Galley\\": "src/"
+        }
+    }
+}
