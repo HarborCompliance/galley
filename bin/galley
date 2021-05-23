@@ -136,6 +136,19 @@ if [ $# -gt 0 ]; then
                 bin/cake "$@"
         fi
 
+    # Proxy the "test" command to phpunit...
+    elif [ "$1" == "test" ]; then
+        shift 1
+
+        if [ "$EXEC" == "yes" ]; then
+            docker-compose exec \
+                -u galley \
+                app \
+                vendor/bin/phpunit "$@"
+        else
+            galley_is_not_running
+        fi
+
     # Initiate a MySQL CLI terminal session within the "mysql" container...
     elif [ "$1" == "mysql" ]; then
         shift 1
