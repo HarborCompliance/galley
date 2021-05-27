@@ -161,6 +161,18 @@ if [ $# -gt 0 ]; then
             galley_is_not_running
         fi
 
+    # Proxy Redis commands to "redis-cli" binary in the redis container...
+    elif [ "$1" == "redis-cli" ] || [ "$1" == "redis" ]; then
+        shift 1
+
+        if [ "$EXEC" == "yes" ]; then
+            docker-compose exec \
+                redis \
+                redis-cli "$@"
+        else
+            galley_is_not_running
+        fi
+
     # Initiate a Bash shell within the application container...
     elif [ "$1" == "shell" ] || [ "$1" == "bash" ]; then
         shift 1
