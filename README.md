@@ -34,6 +34,14 @@ vendor/bin/galley up -d
 
 Head to `http://localhost` in your browser and see your CakePHP site!
 
+### Optional Setup
+
+Instead of repeatedly typing `vendor/bin/galley` to execute Galley commands, you may wish to configure a Bash or ZSH alias that allows you to execute Galley's commands more easily:
+
+```bash
+alias galley="vendor/bin/galley"
+```
+
 ## Common Commands
 
 Here's a list of built-in helpers you can use. Any command not defined in the `vendor/bin/galley` script will default to being passed to the `docker-compose` command. If no arguments are used, it will run `docker-compose ps` to list the running containers for this environment.
