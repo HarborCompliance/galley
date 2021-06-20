@@ -8,6 +8,7 @@ use Cake\Command\Command;
 use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
+use Cake\Datasource\ConnectionManager;
 
 class InstallCommand extends Command
 {
@@ -63,13 +64,12 @@ class InstallCommand extends Command
         $io->createFile('docker-compose.yml', $dockerCompose);
         $io->out('');
 
-        $environment = $this->replaceEnvVariables($services);
-        $io->createFile('config/.env', $environment);
-        $io->out('');
-
         if ($services->contains('mysql')) {
+            $environment = $this->replaceEnvVariables($services);
+            $io->createFile('config/.env', $environment);
+            $io->out('');
+
             $io->out('Please replace "Datasources.default.host" configuration with the hostname "mysql".');
-            $io->out('Please update the config/.env file with your connection details.');
             $io->out('You may also wish to copy the mysql docker service for the testing database.', 2);
         }
 
@@ -145,22 +145,24 @@ class InstallCommand extends Command
             }
         }
 
+        $databaseConfig = ConnectionManager::getConfig('default');
+
         if (preg_match('/DB_DATABASE="(.*)"/', $environment)) {
-            $environment = preg_replace('/DB_DATABASE="(.*)"/', 'DB_DATABASE="my_app"', $environment);
+            $environment = preg_replace('/DB_DATABASE="(.*)"/', "DB_DATABASE=\"{$databaseConfig['database']}\"", $environment);
         } else {
-            $environment .= "export DB_DATABASE=\"my_app\"\n";
+            $environment .= "export DB_DATABASE=\"{$databaseConfig['database']}\"\n";
         }
 
         if (preg_match('/DB_USERNAME="(.*)"/', $environment)) {
-            $environment = preg_replace('/DB_USERNAME="(.*)"/', 'DB_USERNAME="my_app"', $environment);
+            $environment = preg_replace('/DB_USERNAME="(.*)"/', "DB_USERNAME=\"{$databaseConfig['username']}\"", $environment);
         } else {
-            $environment .= "export DB_USERNAME=\"my_app\"\n";
+            $environment .= "export DB_USERNAME=\"{$databaseConfig['username']}\"\n";
         }
 
         if (preg_match('/DB_PASSWORD="(.*)"/', $environment)) {
-            $environment = preg_replace('/DB_PASSWORD="(.*)"/', 'DB_PASSWORD="secret"', $environment);
+            $environment = preg_replace('/DB_PASSWORD="(.*)"/', "DB_PASSWORD=\"{$databaseConfig['password']}\"", $environment);
         } else {
-            $environment .= "export DB_PASSWORD=\"secret\"\n";
+            $environment .= "export DB_PASSWORD=\"{$databaseConfig['password']}\"\n";
         }
 
         return $environment;
