@@ -14,7 +14,7 @@ services:
     environment:
       WWWUSER: "${WWWUSER}"
     volumes:
-      - .:/var/www/html
+      - .:/srv/http
     networks:
       - galley
 {{depends}}

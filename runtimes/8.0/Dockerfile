@@ -5,7 +5,7 @@ LABEL maintainer="Alex Mayer"
 ARG NODE_VERSION=16
 ARG WWWGROUP
 
-WORKDIR /var/www/html
+WORKDIR /srv/http
 
 ENV DEBIAN_FRONTEND noninteractive
 ENV TZ UTC
