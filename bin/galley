@@ -61,10 +61,7 @@ if [ $# -gt 0 ]; then
                 app \
                 php "$@"
         else
-            docker-compose run --rm \
-                --no-deps \
-                app \
-                php "$@"
+            galley_is_not_running
         fi
 
     # Proxy Composer commands to the "composer" binary in the application container...
@@ -77,10 +74,7 @@ if [ $# -gt 0 ]; then
                 app \
                 composer "$@"
         else
-            docker-compose run --rm \
-                --no-deps \
-                app \
-                composer "$@"
+            galley_is_not_running
         fi
 
     # Proxy NPM commands to the "npm" binary in the application container...
@@ -93,10 +87,7 @@ if [ $# -gt 0 ]; then
                 app \
                 npm "$@"
         else
-            docker-compose run --rm \
-                --no-deps \
-                app \
-                npm "$@"
+            galley_is_not_running
         fi
 
     # Proxy Cake commands to the "bin/cake" binary in the application container...
@@ -109,10 +100,7 @@ if [ $# -gt 0 ]; then
                 app \
                 bin/cake "$@"
         else
-            docker-compose run --rm \
-                --no-deps \
-                app \
-                bin/cake "$@"
+            galley_is_not_running
         fi
 
     # Proxy the "test" command to phpunit...
