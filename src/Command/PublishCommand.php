@@ -57,10 +57,12 @@ class PublishCommand extends Command
                 [
                     './vendor/amayer5125/galley/runtimes/7.4',
                     './vendor/amayer5125/galley/runtimes/8.0',
+                    './vendor/amayer5125/galley/runtimes/8.1',
                 ],
                 [
                     './docker/7.4',
                     './docker/8.0',
+                    './docker/8.1',
                 ],
                 file_get_contents('docker-compose.yml')
             )
