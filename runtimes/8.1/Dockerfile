@@ -15,9 +15,8 @@ RUN apt-get update \
     && apt-get install -y gnupg gosu curl ca-certificates zip unzip git supervisor sqlite3 \
     && mkdir -pm 700 ~/.gnupg \
     && echo "disable-ipv6" >> ~/.gnupg/dirmngr.conf \
-    && apt-key adv --homedir ~/.gnupg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys E5267A6C \
-    && apt-key adv --homedir ~/.gnupg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C300EE8C \
-    && echo "deb http://ppa.launchpad.net/ondrej/php/ubuntu focal main" > /etc/apt/sources.list.d/ppa_ondrej_php.list \
+    && apt-key adv --homedir ~/.gnupg --keyserver hkps://keyserver.ubuntu.com --recv-keys 14AA40EC0831756756D7F66C4F4EA0AAE5267A6C \
+    && echo "deb https://ppa.launchpadcontent.net/ondrej/php/ubuntu focal main" > /etc/apt/sources.list.d/ppa_ondrej_php.list \
     && apt-get update \
     && apt-get install -y nginx php8.1-fpm php8.1-cli \
        php8.1-pgsql php8.1-sqlite3 php8.1-gd \
@@ -27,7 +26,7 @@ RUN apt-get update \
        php8.1-intl php8.1-readline php8.1-xdebug php8.1-pcov \
        php8.1-msgpack php8.1-igbinary php8.1-ldap \
        php8.1-redis \
-    && php -r "readfile('http://getcomposer.org/installer');" | php -- --install-dir=/usr/bin/ --filename=composer \
+    && php -r "readfile('https://getcomposer.org/installer');" | php -- --install-dir=/usr/bin/ --filename=composer \
     && curl -sL "https://deb.nodesource.com/setup_$NODE_VERSION.x" | bash - \
     && apt-get install -y nodejs \
     && apt-get -y autoremove \
@@ -43,6 +42,8 @@ RUN apt-get update \
     && sed -i 's/^;daemonize.*$/daemonize = no/g' /etc/php/8.1/fpm/php-fpm.conf \
     && sed -i 's@^error_log.*$@error_log = /proc/self/fd/2@g' /etc/php/8.1/fpm/php-fpm.conf \
     && echo "\n; Allow Galley to set env vars for local dev\nclear_env=false" >> /etc/php/8.1/fpm/php-fpm.conf
+
+RUN update-alternatives --set php /usr/bin/php8.1
 
 RUN groupadd --force -g $WWWGROUP galley
 RUN useradd -ms /bin/bash --no-user-group -g $WWWGROUP -u 1337 galley
