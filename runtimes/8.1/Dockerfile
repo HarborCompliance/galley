@@ -52,8 +52,7 @@ COPY default /etc/nginx/sites-available/default
 COPY xdebug.ini /etc/php/8.1/mods-available/xdebug.ini
 COPY php.ini /etc/php/8.1/fpm/conf.d/99-galley.ini
 COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
-COPY start-container /usr/local/bin/start-container
-RUN chmod +x /usr/local/bin/start-container
+COPY --chmod=755 start-container /usr/local/bin/start-container
 
 EXPOSE 80
 
