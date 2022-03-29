@@ -15,6 +15,70 @@ if [ "$MACHINE" == "UNKNOWN" ]; then
     exit 1
 fi
 
+# Determine if stdout is a terminal...
+if [ -t 1 ]; then
+    # Determine if colors are supported...
+    ncolors=$(tput colors)
+
+    if [ -n "$ncolors" ] && [ "$ncolors" -ge 8 ]; then
+        CYAN="$(tput setaf 6)"
+        NC="$(tput sgr0)"
+    fi
+fi
+
+function display_help {
+    echo "${CYAN}Usage${NC}:"
+    echo "  galley COMMAND [options] [arguments]"
+    echo
+    echo "Unknown commands are passed to the docker-compose binary."
+    echo
+    echo "${CYAN}Docker Commands${NC}:"
+    echo "  galley up        Start the application"
+    echo "  galley up -d     Start the application in the background"
+    echo "  galley stop      Stop the application"
+    echo "  galley restart   Restart the application"
+    echo "  galley ps        Display the status of all containers"
+    echo
+    echo "${CYAN}Cake Commands${NC}:"
+    echo "  galley cake ..                   Run a CakePHP command"
+    echo "  galley cake migrations migrate"
+    echo
+    echo "${CYAN}PHP Commands${NC}:"
+    echo "  galley php ...   Run a snippet of PHP code"
+    echo "  galley php -v"
+    echo
+    echo "${CYAN}Composer Commands${NC}:"
+    echo "  galley composer ...                     Run a Composer command"
+    echo "  galley composer require cakephp/queue"
+    echo
+    echo "${CYAN}NPM Commands${NC}:"
+    echo "  galley npm ...        Run a npm command"
+    echo "  galley npm run prod"
+    echo
+    echo "${CYAN}Database Commands${NC}:"
+    echo "  galley mysql   Start a MySQL CLI session within the 'mysql' container"
+    echo "  galley redis   Start a Redis CLI session within the 'redis' container"
+    echo
+    echo "${CYAN}Running Tests${NC}:"
+    echo "  galley test ...   Run PHPUnit tests"
+    echo
+    echo "${CYAN}Container CLI${NC}:"
+    echo "  galley shell        Start a shell session within the application container"
+    echo "  galley root-shell   Start a root shell session within the application container"
+    echo "  galley console      Start a new Cake Console session"
+    echo
+    echo "${CYAN}Customization${NC}:"
+    echo "  galley cake galley publish   Publish the Galley configuration files"
+    echo "  galley build --no-cache      Rebuild all of the Galley containers"
+
+    exit
+}
+
+# Proxy the "help" command...
+if [ $# -eq 0 ] || [ "$1" == "help" ] || [ "$1" == "-h" ] || [ "$1" == "-help" ] || [ "$1" == "--help" ]; then
+    display_help
+fi
+
 # Source the ".env" file so the environment variables are available...
 if [ -f ./config/.env ]; then
     source ./config/.env
@@ -50,125 +114,121 @@ function galley_is_not_running {
     exit 1
 }
 
-if [ $# -gt 0 ]; then
-    # Proxy PHP commands to the "php" binary in the application container...
-    if [ "$1" == "php" ]; then
-        shift 1
+# Proxy PHP commands to the "php" binary in the application container...
+if [ "$1" == "php" ]; then
+    shift 1
 
-        if [ "$EXEC" == "yes" ]; then
-            docker-compose exec \
-                -u galley \
-                app \
-                php "$@"
-        else
-            galley_is_not_running
-        fi
-
-    # Proxy Composer commands to the "composer" binary in the application container...
-    elif [ "$1" == "composer" ]; then
-        shift 1
-
-        if [ "$EXEC" == "yes" ]; then
-            docker-compose exec \
-                -u galley \
-                app \
-                composer "$@"
-        else
-            galley_is_not_running
-        fi
-
-    # Proxy NPM commands to the "npm" binary in the application container...
-    elif [ "$1" == "npm" ]; then
-        shift 1
-
-        if [ "$EXEC" == "yes" ]; then
-            docker-compose exec \
-                -u galley \
-                app \
-                npm "$@"
-        else
-            galley_is_not_running
-        fi
-
-    # Proxy Cake commands to the "bin/cake" binary in the application container...
-    elif [ "$1" == "bin/cake" ] || [ "$1" == "cake" ]; then
-        shift 1
-
-        if [ "$EXEC" == "yes" ]; then
-            docker-compose exec \
-                -u galley \
-                app \
-                bin/cake "$@"
-        else
-            galley_is_not_running
-        fi
-
-    # Proxy the "test" command to phpunit...
-    elif [ "$1" == "test" ]; then
-        shift 1
-
-        if [ "$EXEC" == "yes" ]; then
-            docker-compose exec \
-                -u galley \
-                app \
-                vendor/bin/phpunit "$@"
-        else
-            galley_is_not_running
-        fi
-
-    # Initiate a MySQL CLI terminal session within the "mysql" container...
-    elif [ "$1" == "mysql" ]; then
-        shift 1
-
-        if [ "$EXEC" == "yes" ]; then
-            docker-compose exec \
-                mysql \
-                bash -c 'MYSQL_PWD=${MYSQL_PASSWORD} mysql -u ${MYSQL_USER} ${MYSQL_DATABASE}'
-        else
-            galley_is_not_running
-        fi
-
-    # Proxy Redis commands to "redis-cli" binary in the redis container...
-    elif [ "$1" == "redis-cli" ] || [ "$1" == "redis" ]; then
-        shift 1
-
-        if [ "$EXEC" == "yes" ]; then
-            docker-compose exec \
-                redis \
-                redis-cli "$@"
-        else
-            galley_is_not_running
-        fi
-
-    # Initiate a Bash shell within the application container...
-    elif [ "$1" == "shell" ] || [ "$1" == "bash" ]; then
-        shift 1
-
-        if [ "$EXEC" == "yes" ]; then
-            docker-compose exec \
-                -u galley \
-                app \
-                bash
-        else
-            galley_is_not_running
-        fi
-
-    # Initiate a root user Bash shell within the application container...
-    elif [ "$1" == "root-shell" ]; then
-        shift 1
-
-        if [ "$EXEC" == "yes" ]; then
-            docker-compose exec \
-                app \
-                bash
-        else
-            galley_is_not_running
-        fi
-
-    # Pass unknown commands to the "docker-compose" binary...
+    if [ "$EXEC" == "yes" ]; then
+        docker-compose exec \
+            -u galley \
+            app \
+            php "$@"
     else
-        docker-compose "$@"
+        galley_is_not_running
     fi
+
+# Proxy Composer commands to the "composer" binary in the application container...
+elif [ "$1" == "composer" ]; then
+    shift 1
+
+    if [ "$EXEC" == "yes" ]; then
+        docker-compose exec \
+            -u galley \
+            app \
+            composer "$@"
+    else
+        galley_is_not_running
+    fi
+
+# Proxy NPM commands to the "npm" binary in the application container...
+elif [ "$1" == "npm" ]; then
+    shift 1
+
+    if [ "$EXEC" == "yes" ]; then
+        docker-compose exec \
+            -u galley \
+            app \
+            npm "$@"
+    else
+        galley_is_not_running
+    fi
+
+# Proxy Cake commands to the "bin/cake" binary in the application container...
+elif [ "$1" == "bin/cake" ] || [ "$1" == "cake" ]; then
+    shift 1
+
+    if [ "$EXEC" == "yes" ]; then
+        docker-compose exec \
+            -u galley \
+            app \
+            bin/cake "$@"
+    else
+        galley_is_not_running
+    fi
+
+# Proxy the "test" command to phpunit...
+elif [ "$1" == "test" ]; then
+    shift 1
+
+    if [ "$EXEC" == "yes" ]; then
+        docker-compose exec \
+            -u galley \
+            app \
+            vendor/bin/phpunit "$@"
+    else
+        galley_is_not_running
+    fi
+
+# Initiate a MySQL CLI terminal session within the "mysql" container...
+elif [ "$1" == "mysql" ]; then
+    shift 1
+
+    if [ "$EXEC" == "yes" ]; then
+        docker-compose exec \
+            mysql \
+            bash -c 'MYSQL_PWD=${MYSQL_PASSWORD} mysql -u ${MYSQL_USER} ${MYSQL_DATABASE}'
+    else
+        galley_is_not_running
+    fi
+
+# Proxy Redis commands to "redis-cli" binary in the redis container...
+elif [ "$1" == "redis-cli" ] || [ "$1" == "redis" ]; then
+    shift 1
+
+    if [ "$EXEC" == "yes" ]; then
+        docker-compose exec \
+            redis \
+            redis-cli "$@"
+    else
+        galley_is_not_running
+    fi
+
+# Initiate a Bash shell within the application container...
+elif [ "$1" == "shell" ] || [ "$1" == "bash" ]; then
+    shift 1
+
+    if [ "$EXEC" == "yes" ]; then
+        docker-compose exec \
+            -u galley \
+            app \
+            bash
+    else
+        galley_is_not_running
+    fi
+
+# Initiate a root user Bash shell within the application container...
+elif [ "$1" == "root-shell" ]; then
+    shift 1
+
+    if [ "$EXEC" == "yes" ]; then
+        docker-compose exec \
+            app \
+            bash
+    else
+        galley_is_not_running
+    fi
+
+# Pass unknown commands to the "docker-compose" binary...
 else
-    docker-compose ps
+    docker-compose "$@"
 fi
