@@ -21,6 +21,7 @@ if [ -t 1 ]; then
     ncolors=$(tput colors)
 
     if [ -n "$ncolors" ] && [ "$ncolors" -ge 8 ]; then
+        RED="$(tput setaf 1)"
         CYAN="$(tput setaf 6)"
         NC="$(tput sgr0)"
     fi
@@ -92,7 +93,7 @@ export WWWGROUP=${WWWGROUP:-$(id -g)}
 
 # Ensure that Docker is running...
 if ! docker info > /dev/null 2>&1; then
-    echo "Docker is not running." >&2
+    echo "${RED}Docker is not running.${NC}" >&2
 
     exit 1
 fi
@@ -107,9 +108,9 @@ fi
 
 # Function that outputs Galley is not running...
 function galley_is_not_running {
-    echo "Galley is not running." >&2
+    echo "${RED}Galley is not running.${NC}" >&2
     echo "" >&2
-    echo "You can start baking by using the following commands: './vendor/bin/galley up' or './vendor/bin/galley up -d'" >&2
+    echo "You can start baking by using the following commands: '${CYAN}./vendor/bin/galley up${NC}' or '${CYAN}./vendor/bin/galley up -d${NC}'" >&2
 
     exit 1
 }
