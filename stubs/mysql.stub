@@ -12,3 +12,7 @@
       - galley-mysql:/var/lib/mysql
     networks:
       - galley
+    healthcheck:
+      test: mysqladmin ping -p"${DB_PASSWORD}"
+      retries: 3
+      timeout: 5s

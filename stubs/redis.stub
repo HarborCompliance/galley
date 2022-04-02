@@ -4,3 +4,7 @@
       - galley-redis:/data
     networks:
       - galley
+    healthcheck:
+      test: redis-cli ping
+      retries: 3
+      timeout: 5s
