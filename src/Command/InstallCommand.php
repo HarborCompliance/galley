@@ -106,7 +106,7 @@ class InstallCommand extends Command
 
         $volumes = $services
             ->map(function ($service) {
-                return "  galley{$service}:\n    driver: local";
+                return "  galley-{$service}:\n    driver: local";
             });
         if (! $volumes->isEmpty()) {
             $volumes = "volumes:\n" . implode("\n", $volumes->toArray());

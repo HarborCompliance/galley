@@ -9,6 +9,6 @@
       MYSQL_PASSWORD: "${DB_PASSWORD}"
       MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
     volumes:
-      - galleymysql:/var/lib/mysql
+      - galley-mysql:/var/lib/mysql
     networks:
       - galley
