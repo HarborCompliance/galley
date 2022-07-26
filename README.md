@@ -55,3 +55,21 @@ To get a list of supported commands and examples run:
 ```sh
 vendor/bin/galley --help
 ```
+
+## Xdebug Support
+
+Galley comes with [Xdebug](https://xdebug.org/) support out of the box. To enable it create a file named *docker-compose.override.yml* in the root of your project with the following contents:
+
+```yaml
+version: '3'
+services:
+  app:
+    environment:
+      XDEBUG_MODE: "debug,develop"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+```
+
+After creating the file run `galley up -d`. Xdebug should now be enabled.
+
+The *docker-compose.override.yml* file should usually be git ignored.
