@@ -2,7 +2,7 @@ FROM ubuntu:22.04
 
 LABEL maintainer="Alex Mayer"
 
-ARG NODE_VERSION=16
+ARG NODE_VERSION=18
 ARG WWWGROUP
 
 WORKDIR /srv/http
