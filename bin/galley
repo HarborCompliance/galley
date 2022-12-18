@@ -98,8 +98,15 @@ if ! docker info > /dev/null 2>&1; then
     exit 1
 fi
 
+# Define Docker Compose command prefix...
+if docker compose &> /dev/null; then
+    DOCKER_COMPOSE="docker compose"
+else
+    DOCKER_COMPOSE="docker-compose"
+fi
+
 # Determine if Galley is currently up...
-PSRESULT="$(docker-compose ps -q)"
+PSRESULT="$($DOCKER_COMPOSE ps -q)"
 if [ -n "$PSRESULT" ]; then
     EXEC="yes"
 else
@@ -120,7 +127,7 @@ if [ "$1" == "php" ]; then
     shift 1
 
     if [ "$EXEC" == "yes" ]; then
-        docker-compose exec \
+        $DOCKER_COMPOSE exec \
             -u galley \
             app \
             php "$@"
@@ -133,7 +140,7 @@ elif [ "$1" == "composer" ]; then
     shift 1
 
     if [ "$EXEC" == "yes" ]; then
-        docker-compose exec \
+        $DOCKER_COMPOSE exec \
             -u galley \
             app \
             composer "$@"
@@ -146,7 +153,7 @@ elif [ "$1" == "npm" ]; then
     shift 1
 
     if [ "$EXEC" == "yes" ]; then
-        docker-compose exec \
+        $DOCKER_COMPOSE exec \
             -u galley \
             app \
             npm "$@"
@@ -159,7 +166,7 @@ elif [ "$1" == "bin/cake" ] || [ "$1" == "cake" ]; then
     shift 1
 
     if [ "$EXEC" == "yes" ]; then
-        docker-compose exec \
+        $DOCKER_COMPOSE exec \
             -u galley \
             app \
             bin/cake "$@"
@@ -172,7 +179,7 @@ elif [ "$1" == "test" ]; then
     shift 1
 
     if [ "$EXEC" == "yes" ]; then
-        docker-compose exec \
+        $DOCKER_COMPOSE exec \
             -u galley \
             app \
             vendor/bin/phpunit "$@"
@@ -185,7 +192,7 @@ elif [ "$1" == "mysql" ]; then
     shift 1
 
     if [ "$EXEC" == "yes" ]; then
-        docker-compose exec \
+        $DOCKER_COMPOSE exec \
             mysql \
             bash -c 'MYSQL_PWD=${MYSQL_PASSWORD} mysql -u ${MYSQL_USER} ${MYSQL_DATABASE}'
     else
@@ -197,7 +204,7 @@ elif [ "$1" == "redis-cli" ] || [ "$1" == "redis" ]; then
     shift 1
 
     if [ "$EXEC" == "yes" ]; then
-        docker-compose exec \
+        $DOCKER_COMPOSE exec \
             redis \
             redis-cli "$@"
     else
@@ -209,7 +216,7 @@ elif [ "$1" == "shell" ] || [ "$1" == "bash" ]; then
     shift 1
 
     if [ "$EXEC" == "yes" ]; then
-        docker-compose exec \
+        $DOCKER_COMPOSE exec \
             -u galley \
             app \
             bash
@@ -222,7 +229,7 @@ elif [ "$1" == "root-shell" ]; then
     shift 1
 
     if [ "$EXEC" == "yes" ]; then
-        docker-compose exec \
+        $DOCKER_COMPOSE exec \
             app \
             bash
     else
@@ -231,5 +238,5 @@ elif [ "$1" == "root-shell" ]; then
 
 # Pass unknown commands to the "docker-compose" binary...
 else
-    docker-compose "$@"
+    $DOCKER_COMPOSE "$@"
 fi
