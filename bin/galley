@@ -66,7 +66,6 @@ function display_help {
     echo "${CYAN}Container CLI${NC}:"
     echo "  galley shell        Start a shell session within the application container"
     echo "  galley root-shell   Start a root shell session within the application container"
-    echo "  galley console      Start a new Cake Console session"
     echo
     echo "${CYAN}Customization${NC}:"
     echo "  galley cake galley publish   Publish the Galley configuration files"
