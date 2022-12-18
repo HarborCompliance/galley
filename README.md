@@ -32,7 +32,7 @@ After you have the plugin installed you can initalize Galley by running the foll
 bin/cake galley install
 ```
 
-This will create a docker-composer.yml file in your project's root directory. After following the directions output by the command, you can start your application by running:
+This will create a `docker-compose.yml` file in your project's root directory. After following the directions output by the command, you can start your application by running:
 
 ```sh
 vendor/bin/galley up -d
@@ -58,7 +58,7 @@ vendor/bin/galley --help
 
 ## Xdebug Support
 
-Galley comes with [Xdebug](https://xdebug.org/) support out of the box. To enable it create a file named *docker-compose.override.yml* in the root of your project with the following contents:
+Galley comes with [Xdebug](https://xdebug.org/) support out of the box. To enable it create a file named `docker-compose.override.yml` in the root of your project with the following contents:
 
 ```yaml
 version: '3'
@@ -72,4 +72,4 @@ services:
 
 After creating the file run `galley up -d`. Xdebug should now be enabled.
 
-The *docker-compose.override.yml* file should usually be git ignored.
+Make sure the `docker-compose.override.yml` file is ignored from git.
