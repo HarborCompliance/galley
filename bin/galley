@@ -41,7 +41,7 @@ function display_help {
     echo "  galley ps        Display the status of all containers"
     echo
     echo "${CYAN}Cake Commands${NC}:"
-    echo "  galley cake ..                   Run a CakePHP command"
+    echo "  galley cake ...                  Run a CakePHP command"
     echo "  galley cake migrations migrate"
     echo
     echo "${CYAN}PHP Commands${NC}:"
