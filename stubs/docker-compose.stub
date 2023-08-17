@@ -1,5 +1,4 @@
 # For more information see: https://gitlab.com/amayer5125/galley
-version: '3'
 services:
   app:
     build:

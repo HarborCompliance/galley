@@ -61,7 +61,6 @@ vendor/bin/galley --help
 Galley comes with [Xdebug](https://xdebug.org/) support out of the box. To enable it create a file named `docker-compose.override.yml` in the root of your project with the following contents:
 
 ```yaml
-version: '3'
 services:
   app:
     environment:
