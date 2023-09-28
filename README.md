@@ -20,7 +20,7 @@ The recommended way to install composer packages is:
 composer require --dev amayer5125/galley
 ```
 
-Next [load the plugin](https://book.cakephp.org/4/en/plugins.html#loading-a-plugin) in your src/Application.php file.
+Next [load the plugin](https://book.cakephp.org/5/en/plugins.html#loading-a-plugin) in your src/Application.php file.
 
 ```php
 $this->addOptionalPlugin('Galley');
